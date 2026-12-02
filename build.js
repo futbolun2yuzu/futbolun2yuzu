@@ -694,7 +694,7 @@ function kaynakNotu(pd) {
 // ---------- şablon parçaları ----------
 const MENU = [
   ['/', 'Ana Sayfa', 'ana'], ['/haberler/', 'Haberler', 'haber'], ['/makaleler/', 'Makaleler', 'makale'],
-  ['/transferler/', 'Transferler', 'transfer'], ['/analiz/', 'Analiz', 'analiz'], ['/puan-durumu/', 'Puan Durumu', 'puan'], ['/fikstur/', 'Fikstür', 'fikstur']
+  ['/transferler/', 'Transferler', 'transfer'], ['/analiz/', 'Analiz', 'analiz'], ['/puan-durumu/', 'Puan Durumu', 'puan'], ['/fikstur/', 'Fikstür', 'fikstur'], ['/oyun/', 'Oyun', 'oyun']
 ];
 function sosyal() {
   const s = [];
