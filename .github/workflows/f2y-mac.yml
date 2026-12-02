@@ -1,0 +1,29 @@
+# F2Y Menajer maç zamanlayıcısı. Bu dosyaya dokunmana gerek yok.
+name: F2Y Menajer maclari
+
+on:
+  schedule:
+    - cron: "3,17,41 9,13,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f2y-mac
+  cancel-in-progress: false
+
+jobs:
+  oynat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Zamani gelen maclari oynat
+        run: node public/oyun/sunucu/calistir.js
+        env:
+          SUPABASE_URL: https://yaldfvmqoififtqoaacv.supabase.co
+          SUPABASE_SECRET: ${{ secrets.SUPABASE_SECRET }}
