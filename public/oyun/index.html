@@ -6,7 +6,8 @@
 <title>F2Y Menajer</title>
 <meta name="description" content="F2Y Menajer: Futbolun 2 Yüzü'nün ücretsiz, kurgusal futbol menajerlik oyunu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="js/tema.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230E1A21%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2218%22 text-anchor=%22middle%22 fill=%22%232BC0B4%22 font-family=%22sans-serif%22 font-weight=%22800%22%3E2%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/oyun.css">
 </head>
@@ -15,11 +16,13 @@
   <div class="kap">
     <a class="logo" href="#ana" aria-label="F2Y Menajer ana sayfa">F<b>2</b>Y <i>MENAJER</i></a>
     <div class="kulupcip" id="kulupcip"></div>
+    <button class="temabtn" id="temaBtn" type="button" aria-label="Görünümü değiştir" title="Görünüm"></button>
+    <button class="temabtn" id="modBtn" type="button" aria-label="Gece moduna geç" title="Gündüz / gece"></button>
   </div>
   <div class="kap"><nav class="sekme" id="sekme" aria-label="Oyun menüsü"></nav></div>
 </header>
 <main class="kap" id="ekran"><p class="bos">Oyun yükleniyor…</p></main>
-<footer class="kap">F2Y Menajer · Kulüpler, oyuncular ve sponsorlar tamamen kurgusaldır. · <a href="mailto:aaannagurapps@gmail.com?subject=F2Y%20Menajer%20geri%20bildirim">Geri bildirim gönder</a><br><a href="#yasal-aydinlatma">Aydınlatma Metni</a> · <a href="#yasal-riza">Açık Rıza Metni</a> · <a href="#yasal-kosullar">Kullanım Koşulları</a> · <a href="#yasal-cerez">Çerez ve Yerel Depolama</a></footer>
+<footer class="kap">F2Y Menajer · Kulüpler, oyuncular ve sponsorlar tamamen kurgusaldır. · <a href="mailto:aaannagurapps@gmail.com?subject=F2Y%20Menajer%20geri%20bildirim">Geri bildirim gönder</a><br><a href="#yasal-aydinlatma">Aydınlatma Metni</a> · <a href="#yasal-riza">Açık Rıza Metni</a> · <a href="#yasal-kosullar">Kullanım Koşulları</a> · <a href="#yasal-cerez">Çerez ve Yerel Depolama</a> · <a href="#" data-tema-ac>Görünüm: tema ve gece modu</a></footer>
 <div id="modalKok"></div>
 <script src="js/ayar.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
