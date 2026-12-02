@@ -1,7 +1,7 @@
 // Futbolun 2 Yüzü Menajer - arayüz
 {
 const M = window.Motor, O = window.Oyun, Depo = window.Depo, Amblem = window.Amblem;
-let D = null, secTakim = null, secMac = null, spoilerAc = false, siralama = null, secGrup = null;
+let D = null, secTakim = null, secMac = null, spoilerAc = false, siralama = null, siraTers = false, secGrup = null;
 const $ = s => document.querySelector(s);
 const kac = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const para = O.para, vir = x => String(x).replace('.', ',');
@@ -13,6 +13,8 @@ const yildiz = ([a, b]) => { const s = n => `<b>${'★'.repeat(n)}</b><i>${'★'
 const izlendi = (h, k) => !!D.izlenen[O.macAnahtari(D, h, k)];
 const kupaIzlendi = t => !!D.izlenen[O.kupaAnahtari(D, t)];
 const grupAdi = gi => O.grupAdi(D.gruplar[gi]);
+// online: sunucu diğer grupların seviyesini göndermiyor; grup numaraları sabit olduğu için burada yerine koyuyoruz (0 = A, 1-2 = B, 3-6 = C, 7-14 = D, 15-30 = E)
+function gruplariTamamla(d) { let id = 0; O.GRUP_SAYI.forEach((adet, L) => { for (let no = 1; no <= adet; no++, id++) { const g = d.gruplar[id]; if (g && g.taslak) { g.seviye = L; g.no = no; } } }); return d; }
 const zaman = (gun, saat) => gun >= O.GUN_SAYISI ? 'sezon sonu' : `${gun + 1}. gün${saat ? ' · ' + saat : ''}`;
 const haftaZaman = h => zaman(Math.floor(h / 2), h % 2 ? '21:00' : '12:00');
 const skorYaz = m => m.skor.join(' - ') + (m.pen ? ` (p. ${m.pen.join('-')})` : '');
@@ -81,7 +83,7 @@ async function onlineYukle(sessiz) {
   if (r.kayitGerekli) { D = null; kurulacak = true; return ciz(); }
   if (!r.ok) { $('#ekran').innerHTML = `<div class="kutu" style="max-width:560px;margin:30px auto"><h2>Bir sorun oldu</h2><p>${kac(r.mesaj || 'Sunucuya ulaşılamadı.')}</p><div class="dugmeler"><button class="ana" id="tekrar">Tekrar dene</button><button id="cik">Çıkış yap</button></div></div>`; $('#tekrar').onclick = () => onlineYukle(); $('#cik').onclick = async () => { await Depo.online.cikis(); D = null; ciz(); }; return; }
   kurulacak = false; takmaAd = r.takmaAd || '';
-  D = r.gorunum; O.hazirla(D); saatSon = D.sezonNo + '-' + D.slot;
+  D = gruplariTamamla(r.gorunum); O.hazirla(D); saatSon = D.sezonNo + '-' + D.slot;
   ciz();
   if (!D.rehber && !sessiz) setTimeout(() => rehberBaslat(), 400);
 }
@@ -165,7 +167,7 @@ function girisEkrani() {
       await bekle('Kulübün kuruluyor ve E Ligi\'ne yerleştiriliyor…');
       const r = await Depo.online.islem({ islem: 'kayit', takmaAd: ta, kosullar: true, riza: $('#yRiza').checked, kimlik: c.kimlik });
       kapatModal(); if (!r.ok) return r;
-      kurulacak = false; takmaAd = ta; D = r.gorunum; O.hazirla(D); saatSon = D.sezonNo + '-' + D.slot; location.hash = 'ana'; ciz(); setTimeout(() => rehberBaslat(), 400);
+      kurulacak = false; takmaAd = ta; D = gruplariTamamla(r.gorunum); O.hazirla(D); saatSon = D.sezonNo + '-' + D.slot; location.hash = 'ana'; ciz(); setTimeout(() => rehberBaslat(), 400);
       return { ok: true };
     }
     await bekle('558 kulüplük dünya kuruluyor…');
@@ -447,11 +449,15 @@ function kadroOzet(t) {
   ${sakat ? `<p class="kucuk" style="margin:10px 0 0">${sakat} oyuncu sakat ya da cezalı.</p>` : ''}
   <div class="yildizlar">${enIyi.map(o => `<button type="button" class="ykart" data-o="${o.id}"><span class="yg">${O.guc(o)}<small>${o.mevki}</small></span><span class="yad">${kac(o.ad)}<small>${o.yas} yaş · ${para(O.deger(o))}</small></span></button>`).join('')}</div>`;
 }
+// kadro tablosu: ilk dokunuş varsayılan yön, aynı başlığa ikinci dokunuş ters yön
+const SIRA_F = { mevki: o => MEVKI_SIRA.indexOf(o.mevki), yas: o => o.yas, guc: o => -O.guc(o), mac: o => -o.sezon.mac, gol: o => -o.sezon.gol, asist: o => -o.sezon.asist, ort: o => -(o.sezon.mac ? o.sezon.puanTop / o.sezon.mac : 0), deger: o => -O.deger(o), moral: o => -(o.moral || 70), soz: o => o.sozlesme || 0 };
+const SIRA_DEGER = Object.fromEntries(Object.entries(SIRA_F).map(([k, f]) => [k, (a, b) => f(a) - f(b)]));
+const SIRA_ARTAN = ['mevki', 'yas', 'soz']; // bu sütunlarda ilk dokunuş küçükten büyüğe
 function kadroEkrani() { spoilerKapisi(kadroCiz); }
 function kadroCiz() {
   const t = ben(); const d = O.ilk11(t).dizilis; const sl = M.DIZILIS[t.taktik.dizilis].map(s => s.split(':')[0]);
   const ilkIdler = new Set(d.map(x => x.o.id));
-  const kadro = [...t.kadro].sort((a, b) => siralama ? siralama(a, b) : (MEVKI_SIRA.indexOf(a.mevki) - MEVKI_SIRA.indexOf(b.mevki)) || O.guc(b) - O.guc(a));
+  const kadro = [...t.kadro].sort((a, b) => siralama ? (siraTers ? -1 : 1) * SIRA_DEGER[siralama](a, b) : (MEVKI_SIRA.indexOf(a.mevki) - MEVKI_SIRA.indexOf(b.mevki)) || O.guc(b) - O.guc(a));
   $('#ekran').innerHTML = `<div class="bas"><div><h1>Kadro</h1><p>${t.kadro.length} oyuncu · Diziliş ${kac(t.taktik.dizilis)} · Takım gücü ${O.takimGucu(d)} · Kaptan: ${t.kaptan && t.kadro.find(o => o.id === t.kaptan) ? kac(t.kadro.find(o => o.id === t.kaptan).ad) : '<b style="color:var(--or-yazi)">seçilmedi</b>'}</p></div><div class="dugmeler"><button id="oto">En iyi 11'i otomatik diz</button><a class="btn" href="#taktik">Taktik</a></div></div>
   <div class="izgara"><div class="kutu s5"><div class="bas"><h3>İlk 11</h3><span class="kucuk">Değiştirmek için oyuncuya dokun</span></div>
     <div class="saha"><div class="ceza" style="top:0;border-top:0"></div><div class="ceza" style="bottom:0;border-bottom:0"></div>${d.map((s, i) => { const [x, y] = SAHA[t.taktik.dizilis][i]; const sinif = s.o.kondisyon < 0.75 ? 'yorgun' : ''; return `<button class="slot ${sinif}" data-slot="${i}" style="left:${x}%;top:${y}%"><span class="daire">${O.guc(s.o, sl[i])}${t.kaptan === s.o.id ? '<i class="kbant">C</i>' : ''}</span><span class="isim">${kac(s.o.ad.split(' ').slice(-1)[0])}</span><span class="mv">${sl[i]} · %${Math.round(s.o.kondisyon * 100)}</span></button>`; }).join('')}</div>
@@ -462,9 +468,8 @@ function kadroCiz() {
   </tbody></table></div><p class="kucuk">Turkuaz mevki etiketi: ilk 11'de. Kaptanı ve sözleşmeleri oyuncu kartından yönetirsin. Yedekte kalan iyi oyuncuların morali düşer; kaptanın liderliği kötü günlerde takımı toparlar. Sütun başlıklarına dokunarak sıralayabilirsin.</p></div></div>`;
   document.querySelectorAll('[data-o]').forEach(r => r.onclick = () => oyuncuKarti(t.kadro.find(o => o.id === +r.dataset.o), D.benim));
   document.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => slotSec(+b.dataset.slot));
-  document.querySelectorAll('[data-sir]').forEach(th => { th.style.cursor = 'pointer'; th.onclick = () => {
-    const k = th.dataset.sir; const f = { mevki: o => MEVKI_SIRA.indexOf(o.mevki), yas: o => o.yas, guc: o => -O.guc(o), mac: o => -o.sezon.mac, gol: o => -o.sezon.gol, asist: o => -o.sezon.asist, ort: o => -(o.sezon.mac ? o.sezon.puanTop / o.sezon.mac : 0), deger: o => -O.deger(o), moral: o => -(o.moral || 70), soz: o => o.sozlesme || 0 }[k];
-    siralama = (a, b) => f(a) - f(b); kadroCiz(); }; });
+  document.querySelectorAll('[data-sir]').forEach(th => { th.style.cursor = 'pointer'; if (th.dataset.sir === siralama) th.insertAdjacentText('beforeend', SIRA_ARTAN.includes(siralama) !== siraTers ? ' ▲' : ' ▼'); th.onclick = () => {
+    const k = th.dataset.sir; siraTers = siralama === k ? !siraTers : false; siralama = k; kadroCiz(); }; });
   $('#oto').onclick = async () => { await yap('ayar', { secilen: null }, () => { t.secilen = null; }); toast('İlk 11 güç ve kondisyona göre otomatik dizildi.'); kadroCiz(); };
 }
 function slotSec(i) {
