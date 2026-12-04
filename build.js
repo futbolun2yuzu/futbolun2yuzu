@@ -692,6 +692,10 @@ function kaynakNotu(pd) {
 }
 
 // ---------- şablon parçaları ----------
+function bomstatKutu() {
+  return '<aside class="kutu puan" aria-label="Bomstat"><div class="bolum-baslik"><h2 class="bb-k">Bomstat</h2></div>' +
+    '<a class="dugme" href="https://www.bomstat.com" target="_blank" rel="noopener">bomstat.com\'a git →</a></aside>';
+}
 const MENU = [
   ['/', 'Ana Sayfa', 'ana'], ['/haberler/', 'Haberler', 'haber'], ['/makaleler/', 'Makaleler', 'makale'],
   ['/transferler/', 'Transferler', 'transfer'], ['/analiz/', 'Analiz', 'analiz'], ['/puan-durumu/', 'Puan Durumu', 'puan'], ['/fikstur/', 'Fikstür', 'fikstur'], ['/oyun/', 'Oyun', 'oyun']
@@ -729,7 +733,7 @@ function sayfa(o) {
     '<header class="ust"><div class="kap">' +
     '<a class="marka" href="/"><img src="/logo.png" alt="" width="52" height="52"><span>Futbolun <b>2</b> Yüzü</span></a>' +
     '<nav class="menu" aria-label="Ana menü">' + MENU.map(function (m) {
-      return '<a href="' + m[0] + '"' + (o.aktif === m[2] ? ' class="aktif" aria-current="page"' : '') + '>' + m[1] + '</a>';
+      return '<a href="' + m[0] + '"' + (m[2] === 'oyun' ? ' target="_blank" rel="noopener" title="Yeni sekmede açılır"' : '') + (o.aktif === m[2] ? ' class="aktif" aria-current="page"' : '') + '>' + m[1] + '</a>';
     }).join('') + '</nav>' +
     '<div class="sag">' + TEMA_DUGME +
     (A.youtube ? '<a class="dugme" href="' + kac(A.youtube) + '?sub_confirmation=1" target="_blank" rel="noopener">' + YT_IKON + 'Abone Ol</a>' : '') +
@@ -738,7 +742,7 @@ function sayfa(o) {
       (A.son_dakika.baglanti ? '<a href="' + kac(A.son_dakika.baglanti) + '">' + kac(sd) + '</a>' : '<span>' + kac(sd) + '</span>') + '</div></div>\n' : '') +
     '<main class="kap" id="icerik">\n' + o.icerik + '\n</main>\n' +
     '<footer class="alt"><div class="kap"><span>© ' + new Date().getFullYear() + ' ' + kac(A.site_adi) + ' · ' + kac(SITE_ADRES.replace(/^https?:\/\//, '')) + '</span>' +
-    '<nav aria-label="Alt menü"><a href="/hakkimizda/">Hakkımızda</a><a href="/hakkimizda/#iletisim">İletişim</a><a href="/gizlilik/">Gizlilik</a>' + sosyal() + '</nav></div></footer>\n' +
+    '<nav aria-label="Alt menü"><a href="/hakkimizda/">Hakkımızda</a><a href="/hakkimizda/#iletisim">İletişim</a><a href="/gizlilik/">Gizlilik</a><a href="https://www.bomstat.com" target="_blank" rel="noopener">Bomstat</a>' + sosyal() + '</nav></div></footer>\n' +
     '<script src="/site.js" defer></script>\n' +
     (A.cloudflare_analytics_token ? '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "' + kac(A.cloudflare_analytics_token) + '"}\'></script>\n' : '') +
     '</body>\n</html>\n';
@@ -866,7 +870,7 @@ function anaSayfa(pd, gk, fk) {
     '<div class="bolum-baslik"' + (makaleler.length ? ' style="margin-top:18px"' : '') + '><h2 class="bb">Transfer Masası</h2>' + (transferler.length ? transferFiltre('tr-ana') : '') + '</div>' +
     transferTablo(transferler.slice(0, 6), 'tr-ana') +
     (transferler.length > 6 ? '<a class="tum" href="/transferler/">Tüm transferler →</a>' : '') +
-    '</div><div class="yan">' + fiksturKucuk(fk) + puanKucuk(pd) + golKucuk(gk) + '</div></section>';
+    '</div><div class="yan">' + fiksturKucuk(fk) + puanKucuk(pd) + golKucuk(gk) + bomstatKutu() + '</div></section>';
 
   // Son analiz
   if (sonAnaliz && sonAnaliz !== manset) {
