@@ -301,3 +301,17 @@ table{width:100%;border-collapse:collapse}
   .icerik p,.icerik li{font-size:17px}
   .grafik .ad{width:84px}
 }
+
+/* Yorumlar */
+.yorumlar{display:flex;flex-direction:column;gap:14px;margin-top:24px;border-top:1px solid var(--cizgi);padding-top:20px}
+.yorum-govde{display:flex;flex-direction:column;gap:12px}
+.yorum{background:var(--kutu);border:1px solid var(--cizgi);border-radius:12px;padding:14px 16px}
+.yorum p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--govde)}
+.yorum-ust,.yorum-alt{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.yorum-bekliyor{font-size:12px;font-weight:700;background:var(--d-gor-bg);color:var(--turuncu);padding:2px 8px;border-radius:6px}
+.yorum-form{display:flex;flex-direction:column;gap:10px}.yorum-form p{margin:0}
+.yorum-alan{width:100%;font:inherit;font-size:16px;color:var(--yazi);background:var(--kutu);border:1px solid var(--cizgi2);border-radius:10px;padding:11px 12px;resize:vertical}
+.yorum-onay{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--yazi2)}
+.yorum-alt .dugme{border:0;cursor:pointer;font-family:inherit}
+.yorum-kucuk{font:inherit;font-size:14px;background:none;border:1px solid var(--cizgi2);color:var(--yazi2);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer}
+.yorum-bilgi{margin:0;font-weight:600;color:var(--turuncu)}

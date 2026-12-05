@@ -929,6 +929,13 @@ function puanSayfa(pd, gk) {
   return sayfa({ aktif: 'puan', yol: '/puan-durumu/', baslik: 'Süper Lig Puan Durumu ve Gol Krallığı', aciklama: 'Güncel Trendyol Süper Lig puan durumu ve gol krallığı.', icerik: h });
 }
 
+function yorumBetikleri() {
+  return '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/yorum.js" defer></script>';
+}
+function yorumYonetimSayfa() {
+  return sayfa({ yol: '/yorum-yonetimi/', baslik: 'Yorum Yönetimi', ekBas: '<meta name="robots" content="noindex">\n', icerik: '<div class="sayfa-bas"><h1>Yorum Yönetimi</h1></div><div class="makale"><section class="yorumlar" id="yorum-yonetim"></section></div>' + yorumBetikleri() });
+}
+
 function yaziSayfa(y) {
   const benzer = yazilar.filter(function (x) { return x !== y; }).slice(0, 4);
   const harf = (y.yazar || 'F').trim().charAt(0).toLocaleUpperCase('tr');
@@ -955,6 +962,7 @@ function yaziSayfa(y) {
     '<div class="icerik">' + y.html + '</div>' +
     paylasCubugu(y) +
     (y.etiketler.length ? '<div class="etiketler">' + y.etiketler.map(function (e) { return '<span>#' + kac(e.replace(/\s+/g, '')) + '</span>'; }).join('') + '</div>' : '') +
+    '<section class="yorumlar" id="yorumlar" data-yazi="' + kac(yaziAdres(y)) + '"><h2 class="bb">Yorumlar</h2></section>' + yorumBetikleri() +
     '</article><aside class="yan">' +
     (benzer.length ? '<div class="kutu liste"><h2 class="bb-k">Diğer Yazılar</h2>' + benzer.map(function (b, i) {
       return '<a href="' + yaziAdres(b) + '"><span class="no">' + (i + 1) + '</span><span class="lb">' + kac(b.baslik) + '</span></a>';
@@ -984,10 +992,10 @@ function gizlilikSayfa() {
     'Bu sayfa, **' + (A.site_adi || 'Futbolun 2 Yüzü') + '** sitesini ziyaret ettiğinde hangi bilgilerin işlendiğini anlatır.',
     '',
     '## Topladığımız bilgiler',
-    'Sitede üyelik, yorum ya da form yoktur. Senden ad, e-posta veya benzeri kişisel bilgi istemiyoruz.',
+    'Yazıları okumak için üyelik gerekmez. Yorum yazmak istersen e-posta adresin ve şifrenle üye olursun; seçtiğin takma ad, yorum metnin ve tarihi saklanır. Yorumlar onaylandıktan sonra takma adınla herkese açık yayınlanır, e-posta adresin gösterilmez. Yorumunu istediğin zaman silebilirsin. Ayrıntılar: [Aydınlatma Metni](/oyun/#yasal-aydinlatma).',
     '',
     '## Çerezler',
-    'Sitemiz kendi çerezini kullanmaz ve seni takip etmez.',
+    'Sitemiz takip çerezi kullanmaz. Giriş yaparsan oturumunun açık kalması için tarayıcında zorunlu bir oturum anahtarı saklanır.',
     '',
     '## Ziyaretçi istatistikleri',
     (A.cloudflare_analytics_token
@@ -999,6 +1007,7 @@ function gizlilikSayfa() {
     '',
     '- **GitHub Pages:** Sitenin barındırıldığı yer.',
     '- **Google Fonts:** Yazı tipleri.',
+    '- **Supabase ve jsDelivr:** Yazı sayfalarındaki yorum alanı. Supabase üyelik ve yorumları saklar (Frankfurt).',
     '- **YouTube:** Yazılara gömülen videolar. Videolar, oynatmaya basana kadar çerez bırakmayan "gizlilik geliştirilmiş mod" ile gömülür.',
     '',
     'Bu hizmetlerin kendi gizlilik politikaları geçerlidir.',
@@ -1039,6 +1048,7 @@ function bulunamadiSayfa() {
   yaz('hakkimizda/index.html', hakkimizdaSayfa());
   yaz('404.html', bulunamadiSayfa());
   yaz('gizlilik/index.html', gizlilikSayfa());
+  yaz('yorum-yonetimi/index.html', yorumYonetimSayfa());
   const kullanilan = {};
   for (const y of yazilar) {
     if (kullanilan[y.slug]) console.warn('UYARI: "' + y.slug + '" adresi iki yazıda kullanılıyor: ' + kullanilan[y.slug] + ' ve ' + y.dosya);
