@@ -3,9 +3,9 @@
 (function (kok) {
   'use strict';
   const SORUMLU = 'Ali Alpar Annagür';
-  const EPOSTA = 'aaannagurapps@gmail.com';
+  const EPOSTA = 'futbolun2yuzu@gmail.com';
   const ADRES = '[Posta adresi yayından önce eklenecek]';
-  const GUNCELLEME = '2 Aralık 2026';
+  const GUNCELLEME = '5 Aralık 2026';
   const Yasal = {
     aydinlatma: { baslik: 'Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni', html: `
 <p class="kucuk">Son güncelleme: ${GUNCELLEME}</p>
