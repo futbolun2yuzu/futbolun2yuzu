@@ -66,7 +66,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}
 th{font-size:12px;color:var(--sol);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--cizgi);white-space:nowrap}
 td{padding:9px 6px;border-bottom:1px solid var(--cizgi2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 th.l,td.l{text-align:left}
-tr.tik{cursor:pointer}tr.tik:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+tr.tik,.sat.tik{cursor:pointer}.sat.tik:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}tr.tik:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 tr.ben td{background:color-mix(in srgb,var(--tk) 9%,transparent)}tr.ben td:first-child{box-shadow:inset 3px 0 var(--tk)}
 .t{display:flex;align-items:center;gap:9px;font-weight:600;white-space:normal}
 .scroll{overflow-x:auto}
