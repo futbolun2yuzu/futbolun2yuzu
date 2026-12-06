@@ -179,7 +179,7 @@ function macOyna(ev, dep, seed, opts = {}) {
       st: { sut: 0, isabet: 0, xg: 0, buyuk: 0, buyukKacan: 0, korner: 0, faul: 0, sari: 0, kirmizi: 0, ofsayt: 0, kontrolAn: 0, kurtaris: 0, bolgeSut: { sol: 0, mer: 0, sag: 0 }, bolgeGol: { sol: 0, mer: 0, sag: 0 } } };
   });
   const bireysel = new Map();
-  const b = o => { if (!bireysel.has(o.id)) bireysel.set(o.id, { gol: 0, asist: 0, sut: 0, isabet: 0, kilit: 0, xg: 0, kurtaris: 0, top: 0, hata: 0, sari: 0, dk: 0 }); return bireysel.get(o.id); };
+  const b = o => { if (!bireysel.has(o.id)) bireysel.set(o.id, { gol: 0, asist: 0, sut: 0, isabet: 0, kilit: 0, xg: 0, kurtaris: 0, top: 0, hata: 0, sari: 0, kirmizi: 0, dk: 0 }); return bireysel.get(o.id); };
   for (const x of T) for (const s of x.dizilis) { s.giris = 0; b(s.o); }
   const olaylar = [];
   const ekle = (dk, tip, takim, metin, ekstra) => olaylar.push({ dk, tip, takim, metin, ...ekstra });
@@ -241,8 +241,12 @@ function macOyna(ev, dep, seed, opts = {}) {
     // fauller ve kartlar
     if (r() < 0.2) {
       const fs = r.pick(sahada(dx).filter(s => s.rol !== 'kl')); dx.st.faul++;
-      if (r() < 0.11 + (fs.o.oz.sav < 55 ? 0.04 : 0)) {
-        const bo = b(fs.o); bo.sari++; dx.st.sari++;
+      const bo = b(fs.o);
+      if (r() < 0.004) { // doğrudan kırmızı (nadir)
+        fs.cikti = dk; bo.kirmizi = 1; dx.st.kirmizi++;
+        ekle(dk, 'kirmizi', dx.i, r.pick([`KIRMIZI KART! ${fs.o.ad} çok sert girdi, hakem direkt kırmızıyı gösterdi. ${dx.t.ad} 10 kişi kaldı.`, `${fs.o.ad} son adam pozisyonunda rakibini düşürdü: direkt kırmızı! ${dx.t.ad} 10 kişi.`]));
+      } else if (r() < (0.21 + (fs.o.oz.sav < 55 ? 0.04 : 0)) * (bo.sari ? 0.25 : 1)) { // sarı gören oyuncu daha temkinli
+        bo.sari++; dx.st.sari++;
         if (bo.sari === 2) { fs.cikti = dk; dx.st.kirmizi++; ekle(dk, 'kirmizi', dx.i, `İkinci sarı kart! ${fs.o.ad} oyundan atıldı, ${dx.t.ad} 10 kişi kaldı.`); }
         else ekle(dk, 'sari', dx.i, r.pick([`${fs.o.ad} sert müdahalesi sonrası sarı kart gördü.`, `Hakem ${fs.o.ad} için sarı kartını çıkardı.`, `${fs.o.ad} taktik faul yaptı, sarı kart.`]));
       }
@@ -294,7 +298,7 @@ function macOyna(ev, dep, seed, opts = {}) {
     for (const s of x.dizilis) {
       const o = s.o, bo = b(o), dakika = (s.cikti || SURE) - s.giris;
       if (dakika < 1) continue;
-      let p = 6.3 + bo.gol * 1.05 + bo.asist * 0.65 + bo.kilit * 0.12 + (bo.isabet - bo.gol) * 0.08 - bo.sari * 0.15 + (kazandi ? 0.25 : kaybetti ? -0.2 : 0);
+      let p = 6.3 + bo.gol * 1.05 + bo.asist * 0.65 + bo.kilit * 0.12 + (bo.isabet - bo.gol) * 0.08 - bo.sari * 0.15 - (bo.sari >= 2 || bo.kirmizi ? 1.2 : 0) + (kazandi ? 0.25 : kaybetti ? -0.2 : 0);
       if (s.rol === 'kl') p += bo.kurtaris * 0.28 - yedigi * 0.32 + (yedigi === 0 ? 0.5 : 0);
       if (s.rol === 'def') p += (yedigi === 0 ? 0.45 : 0) - yedigi * 0.18;
       p += r.normal(0, 0.55 * (1.25 - o.gizli.tutarlilik));
@@ -304,8 +308,13 @@ function macOyna(ev, dep, seed, opts = {}) {
       puanlar.push({ id: o.id, ad: o.ad, takim: x.i, mevki: s.mevki, dk: dakika, puan: p, ...bo });
       o.kariyer.mac++; o.kariyer.gol += bo.gol; o.kariyer.asist = (o.kariyer.asist || 0) + bo.asist;
       if (!opts.kupa) { // kupa maçları lig istatistiklerine ve kart cezalarına sayılmaz
-        o.sezon.mac++; o.sezon.gol += bo.gol; o.sezon.asist += bo.asist; o.sezon.puanTop += p; o.sezon.xg += bo.xg; o.sezon.sari += bo.sari;
-        if (bo.sari >= 2) o.ceza = 1; else if (o.sezon.sari > 0 && o.sezon.sari % 4 === 0 && bo.sari) o.ceza = 1;
+        o.sezon.mac++; o.sezon.gol += bo.gol; o.sezon.asist += bo.asist; o.sezon.puanTop += p; o.sezon.xg += bo.xg;
+        // ikinci sarıdan kırmızı: 1 maç (o sarılar birikime sayılmaz); direkt kırmızı: 2 maç; her 4 sarıda 1 maç
+        const once = o.sezon.sari || 0, ek = bo.sari >= 2 ? 0 : bo.sari;
+        o.sezon.sari = once + ek;
+        if (bo.sari >= 2) o.ceza = Math.max(o.ceza || 0, 1);
+        if (bo.kirmizi) o.ceza = Math.max(o.ceza || 0, 2);
+        if (ek && Math.floor(o.sezon.sari / 4) > Math.floor(once / 4)) o.ceza = Math.max(o.ceza || 0, 1);
       } else if (o.kupaSezon) { o.kupaSezon.mac++; o.kupaSezon.gol += bo.gol; }
       // form: iyi maç formu artırır
       o.form = sinir(o.form * 0.75 + (p - 6.6) * 0.3, -1, 1);
