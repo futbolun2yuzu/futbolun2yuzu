@@ -291,7 +291,7 @@
     D.transferler.unshift(k);
     D.transferler = D.transferler.slice(0, 600);
     // her kulübün kendi geçmişi (sezonlar boyunca kalır)
-    for (const id of [kimden, kime]) { const t = id != null ? D.lig[id] : null; if (t) t.tg = [k, ...(t.tg || [])].slice(0, TG_SINIR); }
+    for (const id of [kimden, kime]) { const t = id != null ? D.lig[id] : null; if (t) t.tg = trBirlestir([k], transferGecmisi(D, id)); }
   }
   function kadrodanCikar(t, o) { t.kadro = t.kadro.filter(x => x !== o); if (t.secilen) t.secilen = t.secilen.map(x => x === o.id ? null : x); }
   function aiTamamla(D) { const r = rng(D.seed * 5 + D.slot * 17 + D.sezonNo); for (const a of D.pazar) if (a.ai == null) a.ai = aiIlgi(D, r, a.oyuncu, a.baslangic, a.satici); }
@@ -360,14 +360,22 @@
     return { ok: true, mesaj: `${o.ad} ${para(tutar)} karşılığında satıldı.` };
   }
   const TG_SINIR = 80;
+  const trAnahtar = x => [x.sezon, x.gun, x.ad, x.kimden, x.kime, x.tip].join('|');
+  // kulübün kendi kaydı + genel listede olup kendi kaydında olmayanlar (yeniden eskiye)
+  function trBirlestir(a, b) {
+    const gor = new Set(), out = [];
+    for (const x of [...a, ...b]) { const k = trAnahtar(x); if (!gor.has(k)) { gor.add(k); out.push(x); } }
+    return out.sort((x, y) => (y.sezon - x.sezon) || (y.gun - x.gun)).slice(0, TG_SINIR);
+  }
   const transferGecmisi = (D, takimId) => {
-    const t = takimId != null ? D.lig[takimId] : null;
-    if (t && Array.isArray(t.tg)) return t.tg;
-    return (D.transferler || []).filter(x => takimId == null || x.kimden === takimId || x.kime === takimId);
+    const genel = (D.transferler || []).filter(x => takimId == null || x.kimden === takimId || x.kime === takimId);
+    if (takimId == null) return genel;
+    const t = D.lig[takimId];
+    return trBirlestir((t && t.tg) || [], genel);
   };
-  // eski kayıtlardan kulüp geçmişlerini bir kez kur
+  // kulüp geçmişlerini genel listeyle tamamla (eksikleri ekler, hiçbir kaydı silmez)
   function transferGecmisiKur(D) {
-    for (const t of D.lig) if (t && !Array.isArray(t.tg)) t.tg = D.transferler.filter(x => x.kimden === t.id || x.kime === t.id).slice(0, TG_SINIR);
+    for (const t of D.lig) if (t) t.tg = trBirlestir(t.tg || [], D.transferler.filter(x => x.kimden === t.id || x.kime === t.id));
   }
 
   // ---------- Tesisler ----------
