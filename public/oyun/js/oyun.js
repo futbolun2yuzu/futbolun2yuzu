@@ -287,7 +287,8 @@
     return { ok: true, mesaj: d.lider === D.benim ? `En yüksek teklif sende. Şu anki fiyat ${para(d.fiyat)}.` : `Başka bir kulübün üst limiti daha yüksek. Fiyat ${para(d.fiyat)} oldu.` };
   }
   function transferKaydi(D, o, kimden, kime, fiyat, tip) {
-    const k = { sezon: D.sezonNo, gun: D.gun, ad: o.ad, mevki: o.mevki, yas: o.yas, guc: guc(o), kimden, kime, fiyat: yuvarla(fiyat, 3), tip };
+    if (kimden != null) gecmisKapat(D, o, kimden);
+    const k = { sezon: D.sezonNo, gun: D.gun, oid: o.id, ad: o.ad, mevki: o.mevki, yas: o.yas, guc: guc(o), kimden, kime, fiyat: yuvarla(fiyat, 3), tip };
     D.transferler.unshift(k);
     D.transferler = D.transferler.slice(0, 600);
     // her kulübün kendi geçmişi (sezonlar boyunca kalır)
@@ -360,6 +361,22 @@
     return { ok: true, mesaj: `${o.ad} ${para(tutar)} karşılığında satıldı.` };
   }
   const TG_SINIR = 80;
+  // oyuncu kariyeri: her sezon, her kulüp için ayrı satır (s: sezon, t: kulüp, m/g/a: maç/gol/asist, p: puan toplamı)
+  function gecmisAcik(D, o) {
+    const once = (o.gecmis || []).filter(x => x.s === D.sezonNo).reduce((t, x) => ({ m: t.m + x.m, g: t.g + x.g, a: t.a + x.a, p: t.p + x.p }), { m: 0, g: 0, a: 0, p: 0 });
+    const z = o.sezon || {};
+    return { s: D.sezonNo, m: Math.max(0, (z.mac || 0) - once.m), g: Math.max(0, (z.gol || 0) - once.g), a: Math.max(0, (z.asist || 0) - once.a), p: Math.max(0, yuvarla((z.puanTop || 0) - once.p, 2)) };
+  }
+  function gecmisKapat(D, o, takimId) {
+    const x = gecmisAcik(D, o); if (!x.m) return;
+    o.gecmis = [...(o.gecmis || []), { ...x, t: takimId }].slice(-24);
+  }
+  // kartta gösterilecek satırlar: yeniden eskiye, bu sezonki açık satır dahil
+  function oyuncuGecmisi(D, o, takimId) {
+    const satirlar = [...(o.gecmis || [])];
+    if (takimId != null) { const x = gecmisAcik(D, o); satirlar.push({ ...x, t: takimId, simdi: true }); }
+    return satirlar.reverse();
+  }
   const trAnahtar = x => [x.sezon, x.gun, x.ad, x.kimden, x.kime, x.tip].join('|');
   // kulübün kendi kaydı + genel listede olup kendi kaydında olmayanlar (yeniden eskiye)
   function trBirlestir(a, b) {
@@ -943,7 +960,7 @@
           if (t.insan && t.u) { t.u.emekliler.push({ ad: o.ad, mevki: o.mevki, kk: o.kk, kariyer: o.kariyer, sezon: D.sezonNo }); H(t.id, `${o.ad} futbolu bıraktı. Kulüpte ${o.kk.mac} maç, ${o.kk.gol} gol.`); }
           continue;
         }
-        gelisim(r, o); o.yas++;
+        gecmisKapat(D, o, t.id); gelisim(r, o); o.yas++;
         o.sezon = { mac: 0, gol: 0, asist: 0, puanTop: 0, xg: 0, sari: 0 }; o.form = 0; o.kondisyon = 1; o.ceza = 0; o.sakat = 0;
         o.maas = Math.max(o.maas, yuvarla(maasHesapla(o) * 0.9, 3));
         kalan.push(o);
@@ -1030,7 +1047,7 @@
   }
 
   const API = { HAFTA_SAYISI, GUN_SAYISI, SEVIYE, GRUP_SAYI, KUPA_TURLARI, RENKLER, yeniOyun, hazirla, slotOyna, siradakiniOyna, yeniSezon, tablo, gorunurTablo, bolge, izlenmemisHafta, izlenmemisMac, benimMaclar, krallar, rakipAnalizi, siradakiMac, hazirlikMaci,
-    teklifVer, artirmaDurumu, rezerve, oyuncuSat, satisaCikar, satistanCek, satistaMi, transferGecmisi, transferGecmisiKur, genciAl, genciBirak, efsaneler, deger, para, ikiYuzFarki, potansiyelAraligi, macAnahtari, kupaAnahtari, kupaYolu,
+    teklifVer, artirmaDurumu, rezerve, oyuncuSat, satisaCikar, satistanCek, satistaMi, transferGecmisi, transferGecmisiKur, oyuncuGecmisi, genciAl, genciBirak, efsaneler, deger, para, ikiYuzFarki, potansiyelAraligi, macAnahtari, kupaAnahtari, kupaYolu,
     kimlikKontrol, kimlikGuncelle, kulupDevral, devralinacakKulup, aiTamamla, uYeni, maasHesapla, UALAN, insanlar, benimMax, kupaMac, kupaElendi, sezonOzeti, sozlesmeTalebi, sozlesmeYenile, liderlik, kaptanBul, kaptanYap, sponsorSec, TESIS, TESIS_ANAHTAR, ROLLER, ROL_ACIK, ROL_ANAHTAR, ODAK, YOGUNLUK, OZ_AD, tesisMaliyet, tesisSure, tesisBakim, tesisEtki, tesisYukselt, ekipAl, ekipMaas, ekipIstekli, ekipEnAzLig, antrenmanAyarla, asistanPlani, egitimCarpani, altyapiKapasite, gencAra, gencImzala, gencAramaUcreti, absGun, kisaltma, grupAdi, guc, takimGucu, ilk11 };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else kok.Oyun = API;
 })(typeof window !== 'undefined' ? window : globalThis);

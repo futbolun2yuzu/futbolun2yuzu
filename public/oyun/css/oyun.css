@@ -262,3 +262,5 @@ footer a{color:var(--sol)}
 [data-tema=program] :is(.kutu,.okart,button,.btn,select,input,.modal,.sahne,.etiket,.ic,.mevki,.toast,.piramit div,.uyari,.adam,.amb,nav.sekme a,.ozet .sayi,.ykart,.ykart .yg,.tema-ornek,.bar,.bar i,.seviye,.seviye i,.cub,.f,#rehber .rh-kart),
 [data-tema=bulten] :is(.kutu,.okart,button,.btn,select,input,.modal,.sahne,.etiket,.ic,.mevki,.toast,.piramit div,.uyari,.adam,.amb,nav.sekme a,.ozet .sayi,.ykart,.ykart .yg,.tema-ornek,.bar,.bar i,.seviye,.seviye i,.cub,.f,#rehber .rh-kart){border-radius:2px}
 [data-tema=program] .renk,[data-tema=bulten] .renk{border-radius:50%}
+
+.trl{color:inherit;text-decoration:none}.trl:hover b,.trl:hover{text-decoration:underline}

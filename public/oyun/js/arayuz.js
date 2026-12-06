@@ -419,6 +419,7 @@ function oyuncuKarti(o, takimId, ekstra = {}) {
       <p class="kucuk" style="margin-top:8px">En iyi mevkileri: ${enIyi.map(([mv, gg]) => `${mv} ${gg}`).join(' · ')}</p></div>
     <div class="ic s6"><h3 style="margin-bottom:8px">Durum</h3><div class="satirlar"><span>Potansiyel (gözlemci)</span><span>${yildiz(O.potansiyelAraligi(o, D))}</span><span>Form</span><span>${formOk(o.form)}</span><span>Kondisyon</span><span>%${Math.round(o.kondisyon * 100)}</span><span>Moral</span><span>${moralYaz(o.moral)}</span><span>Liderlik</span><span>${O.liderlik(o)}</span>${o.sozlesme != null ? `<span>Sözleşme</span><span>${sozYaz(o)}${o.sozlesme > D.sezonNo ? ' sonuna kadar' : ''}</span>` : ''}<span>Değer</span><span>${para(O.deger(o))}</span><span>Maaş</span><span>${para(o.maas)}/sezon</span><span>Kariyer</span><span>${o.kariyer.mac} maç · ${o.kariyer.gol} gol</span>${takimId != null ? `<span>Bu kulüpte</span><span>${o.kk.mac} maç · ${o.kk.gol} gol · ${o.kk.asist} asist</span>` : ''}</div></div>
     <div class="ic s12"><h3 style="margin-bottom:6px">Bu sezon · iki yüz</h3><div class="satirlar" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr) auto)"><span>Maç</span><span>${o.sezon.mac}</span><span>Gol (xG)</span><span>${o.sezon.gol} (${vir(o.sezon.xg.toFixed(1))})</span><span>Asist</span><span>${o.sezon.asist}</span><span>Ort. maç puanı</span><span>${ort}</span></div><p style="margin-top:8px">${kac(yorum)}</p></div>
+    <div class="ic s12"><h3 style="margin-bottom:6px">Kariyer</h3>${(() => { const k = O.oyuncuGecmisi(D, o, takimId); return k.length ? `<div class="scroll"><table><thead><tr><th class="l">Sezon</th><th class="l">Kulüp</th><th>Maç</th><th>Gol</th><th>Asist</th><th>Ort. puan</th></tr></thead><tbody>${k.map(x => `<tr><td class="l">${x.s}. sezon${x.simdi ? ' <span class="etiket tk">şimdi</span>' : ''}</td><td class="l">${x.t != null && D.lig[x.t] ? `<a href="#" class="t trl" data-trk="${x.t}">${roz(x.t)}${kac(kulupAdi(x.t))}</a>` : '-'}</td><td>${x.m}</td><td>${x.g}</td><td>${x.a}</td><td>${x.m ? vir((x.p / x.m).toFixed(2)) : '-'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="kucuk">Henüz maça çıkmadı.</p>'; })()}</div>
   </div>
   ${benimMi ? (O.satistaMi(D, o.id) ? `<p style="margin-top:14px">Bu oyuncu açık artırmada. <a href="#transfer">Transfer ekranından</a> durumunu takip edebilirsin.</p>` : `<div class="dugmeler" style="margin-top:14px">${t_kadroda(o) ? `<button class="tk" id="sozBtn">Sözleşmeyi yenile</button><button id="kapBtn" ${kaptanMi(o) ? 'disabled' : ''}>${kaptanMi(o) ? 'Kaptan' : 'Kaptan yap'}</button>` : ''}<button class="ana" id="artBtn">Açık artırmaya çıkar</button><button id="satBtn">Oyuna sat (${para(O.deger(o) * 0.7)})</button></div>`)
     : takimId != null ? (O.satistaMi(D, o.id) ? `<div class="dugmeler" style="margin-top:14px"><a class="btn ana" href="#transfer">Açık artırmada · teklif ver</a></div>` : `<p class="kucuk" style="margin-top:14px">Bu oyuncuya doğrudan teklif verilemez. Kulübü onu açık artırmaya çıkarırsa transfer pazarında görünür.</p>`) : ''}${ekstra.html || ''}`);
@@ -521,11 +522,26 @@ function taktikEkrani() {
 const kulupAdi = id => id == null ? 'Serbest' : D.lig[id].ad;
 function transferListesi(liste, takimId, bos) {
   if (!liste.length) return `<p class="bos">${bos || 'Henüz transfer yok.'}</p>`;
+  const kulupLink = id => `<a href="#" class="t trl" data-trk="${id}">${roz(id)}${kac(kulupAdi(id))}</a>`;
   return `<div class="scroll"><table><thead><tr><th class="l">Zaman</th><th class="l">Oyuncu</th><th class="l">Nereden</th><th class="l">Nereye</th><th>Bedel</th></tr></thead><tbody>${liste.map(x => {
     const gelen = takimId != null && x.kime === takimId, giden = takimId != null && x.kimden === takimId;
-    const nereye = x.kime != null ? kac(kulupAdi(x.kime)) : x.tip === 'oyuna' ? 'Oyuna satıldı' : 'Serbest bırakıldı';
-    return `<tr><td class="l kucuk">${x.sezon}. sezon · ${x.gun + 1}. gün</td><td class="l"><span class="t">${gelen ? '<span class="etiket tk">Geldi</span>' : giden ? '<span class="etiket or">Gitti</span>' : ''} ${kac(x.ad)} <span class="kucuk">${x.mevki} · ${x.yas} · ${x.guc}</span></span></td><td class="l">${x.kimden != null ? `<span class="t">${roz(x.kimden)}${kac(kulupAdi(x.kimden))}</span>` : '<span class="kucuk">Serbest oyuncu</span>'}</td><td class="l">${x.kime != null ? `<span class="t">${roz(x.kime)}${nereye}</span>` : `<span class="kucuk">${nereye}</span>`}</td><td>${x.fiyat ? para(x.fiyat) : '-'}</td></tr>`; }).join('')}</tbody></table></div>`;
+    const nereye = x.tip === 'oyuna' ? 'Oyuna satıldı' : 'Serbest bırakıldı';
+    return `<tr><td class="l kucuk">${x.sezon}. sezon · ${x.gun + 1}. gün</td><td class="l"><span class="t">${gelen ? '<span class="etiket tk">Geldi</span>' : giden ? '<span class="etiket or">Gitti</span>' : ''} <a href="#" class="trl" data-tro="${x.oid != null ? x.oid : ''}" data-ad="${kac(x.ad)}" data-kime="${x.kime != null ? x.kime : ''}" data-kimden="${x.kimden != null ? x.kimden : ''}"><b>${kac(x.ad)}</b></a> <span class="kucuk">${x.mevki} · ${x.yas} · ${x.guc}</span></span></td><td class="l">${x.kimden != null ? kulupLink(x.kimden) : '<span class="kucuk">Serbest oyuncu</span>'}</td><td class="l">${x.kime != null ? kulupLink(x.kime) : `<span class="kucuk">${nereye}</span>`}</td><td>${x.fiyat ? para(x.fiyat) : '-'}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
+// transfer listelerinde kulübe ve oyuncuya tıklama
+document.addEventListener('click', async e => {
+  const k = e.target.closest('[data-trk]');
+  if (k) { e.preventDefault(); kapatModal(); takimAc(+k.dataset.trk); return; }
+  const y = e.target.closest('[data-tro]'); if (!y) return;
+  e.preventDefault();
+  const oid = y.dataset.tro === '' ? null : +y.dataset.tro, ad = y.dataset.ad;
+  const bul = id => { const t = D.lig[id]; return t && t.kadro ? t.kadro.find(o => oid != null ? o.id === oid : o.ad === ad) : null; };
+  for (const t of D.lig) if (t && t.kadro && !t.taslak) { const o = bul(t.id); if (o) return oyuncuKarti(o, t.id); }
+  for (const id of [y.dataset.kime, y.dataset.kimden].filter(v => v !== '').map(Number)) {
+    if (await kulupGetir(id)) { const o = bul(id); if (o) return oyuncuKarti(o, id); }
+  }
+  toast(`${ad} artık bu kulüplerin kadrosunda değil.`);
+});
 function satisModal(o) {
   const dg = O.deger(o);
   const m = modal(`<h3 style="margin:0 50px 6px 0">${kac(o.ad)} · açık artırmaya çıkar</h3>
