@@ -287,16 +287,21 @@
     return { ok: true, mesaj: d.lider === D.benim ? `En yüksek teklif sende. Şu anki fiyat ${para(d.fiyat)}.` : `Başka bir kulübün üst limiti daha yüksek. Fiyat ${para(d.fiyat)} oldu.` };
   }
   function transferKaydi(D, o, kimden, kime, fiyat, tip) {
-    D.transferler.unshift({ sezon: D.sezonNo, gun: D.gun, ad: o.ad, mevki: o.mevki, yas: o.yas, guc: guc(o), kimden, kime, fiyat: yuvarla(fiyat, 3), tip });
+    const k = { sezon: D.sezonNo, gun: D.gun, ad: o.ad, mevki: o.mevki, yas: o.yas, guc: guc(o), kimden, kime, fiyat: yuvarla(fiyat, 3), tip };
+    D.transferler.unshift(k);
     D.transferler = D.transferler.slice(0, 600);
+    // her kulübün kendi geçmişi (sezonlar boyunca kalır)
+    for (const id of [kimden, kime]) { const t = id != null ? D.lig[id] : null; if (t) t.tg = [k, ...(t.tg || [])].slice(0, TG_SINIR); }
   }
   function kadrodanCikar(t, o) { t.kadro = t.kadro.filter(x => x !== o); if (t.secilen) t.secilen = t.secilen.map(x => x === o.id ? null : x); }
   function aiTamamla(D) { const r = rng(D.seed * 5 + D.slot * 17 + D.sezonNo); for (const a of D.pazar) if (a.ai == null) a.ai = aiIlgi(D, r, a.oyuncu, a.baslangic, a.satici); }
   function pazarKapat(D, hepsi) {
     aiTamamla(D);
     for (const a of D.pazar.filter(x => hepsi || x.kapanis <= D.gun)) {
-      const o = a.oyuncu, sat = a.satici != null ? D.lig[a.satici] : null;
-      if (sat && !sat.kadro.includes(o)) continue;
+      const sat = a.satici != null ? D.lig[a.satici] : null;
+      // online dünyada artırmadaki oyuncu kadrodakinin kopyasıdır: kimlikle eşleştir
+      const o = sat ? sat.kadro.find(x => x.id === a.oyuncu.id) : a.oyuncu;
+      if (!o) continue;
       const d = artirmaDurumu(D, a);
       const t = d.lider != null ? D.lig[d.lider] : null;
       if (!t || t.butce < d.fiyat || t.kadro.length >= 30) {
@@ -319,7 +324,7 @@
   }
   function satisKontrol(D, o) {
     const t = D.lig[D.benim];
-    const kalan = t.kadro.filter(x => x !== o && !D.pazar.some(a => a.satici === D.benim && a.oyuncu === x));
+    const kalan = t.kadro.filter(x => x !== o && !D.pazar.some(a => a.satici === D.benim && a.oyuncu.id === x.id));
     if (kalan.length < 18) return 'Kadron en az 18 oyuncu olmalı (satıştakiler hariç).';
     if (o.mevki === 'KL' && kalan.filter(x => x.mevki === 'KL').length < 2) return 'Kadronda en az 2 kaleci kalmalı.';
     return null;
@@ -354,7 +359,16 @@
     transferKaydi(D, o, D.benim, null, tutar, 'oyuna');
     return { ok: true, mesaj: `${o.ad} ${para(tutar)} karşılığında satıldı.` };
   }
-  const transferGecmisi = (D, takimId) => D.transferler.filter(x => takimId == null || x.kimden === takimId || x.kime === takimId);
+  const TG_SINIR = 80;
+  const transferGecmisi = (D, takimId) => {
+    const t = takimId != null ? D.lig[takimId] : null;
+    if (t && Array.isArray(t.tg)) return t.tg;
+    return (D.transferler || []).filter(x => takimId == null || x.kimden === takimId || x.kime === takimId);
+  };
+  // eski kayıtlardan kulüp geçmişlerini bir kez kur
+  function transferGecmisiKur(D) {
+    for (const t of D.lig) if (t && !Array.isArray(t.tg)) t.tg = D.transferler.filter(x => x.kimden === t.id || x.kime === t.id).slice(0, TG_SINIR);
+  }
 
   // ---------- Tesisler ----------
   // Her tesis 1-20. seviye. Yükseltmek pahalı ve zaman alır, her seviye bakım gideri getirir; her tesisin oyuna gerçek bir etkisi var.
@@ -1008,7 +1022,7 @@
   }
 
   const API = { HAFTA_SAYISI, GUN_SAYISI, SEVIYE, GRUP_SAYI, KUPA_TURLARI, RENKLER, yeniOyun, hazirla, slotOyna, siradakiniOyna, yeniSezon, tablo, gorunurTablo, bolge, izlenmemisHafta, izlenmemisMac, benimMaclar, krallar, rakipAnalizi, siradakiMac, hazirlikMaci,
-    teklifVer, artirmaDurumu, rezerve, oyuncuSat, satisaCikar, satistanCek, satistaMi, transferGecmisi, genciAl, genciBirak, efsaneler, deger, para, ikiYuzFarki, potansiyelAraligi, macAnahtari, kupaAnahtari, kupaYolu,
+    teklifVer, artirmaDurumu, rezerve, oyuncuSat, satisaCikar, satistanCek, satistaMi, transferGecmisi, transferGecmisiKur, genciAl, genciBirak, efsaneler, deger, para, ikiYuzFarki, potansiyelAraligi, macAnahtari, kupaAnahtari, kupaYolu,
     kimlikKontrol, kimlikGuncelle, kulupDevral, devralinacakKulup, aiTamamla, uYeni, maasHesapla, UALAN, insanlar, benimMax, kupaMac, kupaElendi, sezonOzeti, sozlesmeTalebi, sozlesmeYenile, liderlik, kaptanBul, kaptanYap, sponsorSec, TESIS, TESIS_ANAHTAR, ROLLER, ROL_ACIK, ROL_ANAHTAR, ODAK, YOGUNLUK, OZ_AD, tesisMaliyet, tesisSure, tesisBakim, tesisEtki, tesisYukselt, ekipAl, ekipMaas, ekipIstekli, ekipEnAzLig, antrenmanAyarla, asistanPlani, egitimCarpani, altyapiKapasite, gencAra, gencImzala, gencAramaUcreti, absGun, kisaltma, grupAdi, guc, takimGucu, ilk11 };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else kok.Oyun = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -35,6 +35,7 @@ async function zamanla(db, simdi, kayit = console.log) {
     // menajerlerin oyuna sattığı oyuncuların kayıtları
     const tk = await db.transferKayitlari();
     for (const x of tk.reverse()) D.transferler.unshift(x.veri);
+    O.transferGecmisiKur(D);
     let n = 0;
     for (let tur = 0; tur < 60; tur++) {
       if (!D.sezonBitti && D.slot < D.takvim.length && slotZamani(D, D.slot) <= simdi) { const s = O.slotOyna(D); n++; kayit(`Oynandı: ${s.gun + 1}. gün ${s.saat} (${s.tip})`); continue; }

@@ -32,8 +32,9 @@
   function kulupYama(D, id) { return Dunya.kulupTemiz(D.lig[id], D, id); }
 
   async function dunyaYukle(db, id, hafif) {
-    const [meta, kupa, pazar, teklifler] = await Promise.all([db.meta(), db.kupa(), db.pazar(), db.teklifler()]);
-    const D = { ...meta, kupa, transferler: [], benim: null, lig: [], gruplar: [] };
+    const [meta, kupa, pazar, teklifler, trAyar, trYeni] = await Promise.all([db.meta(), db.kupa(), db.pazar(), db.teklifler(), db.ayar('transferler'), db.transferKayitlari()]);
+    const transferler = [...(trYeni || []).map(x => x.veri).reverse(), ...(trAyar || [])].slice(0, 600);
+    const D = { ...meta, kupa, transferler, benim: null, lig: [], gruplar: [] };
     for (const h of hafif) D.lig[h.id] = { id: h.id, grup: h.grup, seviye: h.seviye, ad: h.ad, kisa: h.kisa, renk: [h.renk1, h.renk2], amblem: h.amblem, guc: h.guc, insan: !!h.sahip, kadro: [], altyapi: [], tesis: {}, ekip: {}, taktik: { dizilis: '4-4-2', anlayis: 'Dengeli', pres: 'Orta' }, taslak: true };
     const ben = await db.kulup(id); ben.insan = true; D.lig[id] = ben;
     const g = await db.grup(ben.grup); D.gruplar[g.id] = g;
