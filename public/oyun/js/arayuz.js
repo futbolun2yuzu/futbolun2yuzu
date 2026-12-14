@@ -186,6 +186,7 @@ function yasalEkrani(k) {
   window.scrollTo(0, 0);
 }
 function ciz() {
+  if (D && D.benim != null) { try { O.eskiMaclariAc(D); } catch (e) { /* dünya hazır değil */ } }
   kapatModal();
   const yol = (location.hash || '#ana').slice(1);
   if (yol.startsWith('yasal-')) { if (D) ustCiz(yol); return yasalEkrani(yol.slice(6)); }

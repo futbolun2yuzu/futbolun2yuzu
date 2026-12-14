@@ -178,6 +178,8 @@
     t.kadro.forEach(o => { o.sozlesme = Math.max(o.sozlesme || 0, D.sezonNo + 1 + r.int(0, 2)); }); // ilk sezon kimse elinden kaçmasın
     D.pazar = D.pazar.filter(a => a.satici !== t.id);
     const e = D.benim; D.benim = t.id;
+    // yeni menajer kulübün geçmiş maçlarını tek tek açmak zorunda kalmasın: sadece son oynanan maç gizli kalsın
+    try { const once = benimMaclar(D); for (const x of once.slice(0, -1)) t.u.izlenen[x.anahtar] = true; } catch (err) { /* dünya henüz hazır değilse geç */ }
     sponsorTeklifleri(D);
     bildir(D, `${t.ad} kuruldu! Grubun: ${grupAdi(D.gruplar[t.grup])}. Her sezon gruptaki ilk 2 takım bir üst lige çıkar. Hedef: A Ligi.`, 'bilgi');
     if (e != null && D.lig[e] && D.lig[e].insan) D.benim = e;
@@ -815,6 +817,8 @@
     return liste;
   }
   const izlenmemisMac = D => benimMaclar(D).find(x => !D.izlenen[x.anahtar]) || null;
+  // herkes için: sadece en son oynanan maç gizli kalır, öncekiler kendiliğinden açılır
+  function eskiMaclariAc(D) { const l = benimMaclar(D); for (const x of l.slice(0, -1)) D.izlenen[x.anahtar] = true; }
   function izlenmemisHafta(D) { const x = benimMaclar(D).find(x => x.tip === 'lig' && !D.izlenen[x.anahtar]); return x ? x.h : null; }
   function gorunurTablo(D, gi) {
     const benimG = D.lig[D.benim].grup; if (gi != null && gi !== benimG) return { tablo: tablo(D, gi), gizli: false, hafta: null };
@@ -1046,7 +1050,7 @@
     return aktif.concat(eski).filter(x => x.mac > 0).sort((a, b) => b.mac - a.mac || b.gol - a.gol).slice(0, 12);
   }
 
-  const API = { HAFTA_SAYISI, GUN_SAYISI, SEVIYE, GRUP_SAYI, KUPA_TURLARI, RENKLER, yeniOyun, hazirla, slotOyna, siradakiniOyna, yeniSezon, tablo, gorunurTablo, bolge, izlenmemisHafta, izlenmemisMac, benimMaclar, krallar, rakipAnalizi, siradakiMac, hazirlikMaci,
+  const API = { HAFTA_SAYISI, GUN_SAYISI, SEVIYE, GRUP_SAYI, KUPA_TURLARI, RENKLER, yeniOyun, hazirla, slotOyna, siradakiniOyna, yeniSezon, tablo, gorunurTablo, bolge, izlenmemisHafta, izlenmemisMac, eskiMaclariAc, benimMaclar, krallar, rakipAnalizi, siradakiMac, hazirlikMaci,
     teklifVer, artirmaDurumu, rezerve, oyuncuSat, satisaCikar, satistanCek, satistaMi, transferGecmisi, transferGecmisiKur, oyuncuGecmisi, genciAl, genciBirak, efsaneler, deger, para, ikiYuzFarki, potansiyelAraligi, macAnahtari, kupaAnahtari, kupaYolu,
     kimlikKontrol, kimlikGuncelle, kulupDevral, devralinacakKulup, aiTamamla, uYeni, maasHesapla, UALAN, insanlar, benimMax, kupaMac, kupaElendi, sezonOzeti, sozlesmeTalebi, sozlesmeYenile, liderlik, kaptanBul, kaptanYap, sponsorSec, TESIS, TESIS_ANAHTAR, ROLLER, ROL_ACIK, ROL_ANAHTAR, ODAK, YOGUNLUK, OZ_AD, tesisMaliyet, tesisSure, tesisBakim, tesisEtki, tesisYukselt, ekipAl, ekipMaas, ekipIstekli, ekipEnAzLig, antrenmanAyarla, asistanPlani, egitimCarpani, altyapiKapasite, gencAra, gencImzala, gencAramaUcreti, absGun, kisaltma, grupAdi, guc, takimGucu, ilk11 };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else kok.Oyun = API;
